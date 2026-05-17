@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Lesko App</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sage: #2C4A2E;
+  --sage-light: #3A6040;
+  --terra: #C4622D;
+  --terra-light: #D97240;
+  --eucalyptus: #7A9E85;
+  --stone: #8C7B5E;
+  --sand: #F2EDE3;
+  --sand-mid: #E8E0D0;
+  --sand-dark: #D9CEB8;
+  --white: #FFFFFF;
+  --dark: #1A2B1C;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* PHONE SHELL */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: var(--sand);
+  border-radius: 50px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 60px 120px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+}
+
+/* STATUS BAR */
+.status-bar {
+  height: 44px;
+  background: var(--dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+.status-time { font-size: 15px; font-weight: 600; color: var(--sand); }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons span { font-size: 12px; color: var(--sand); }
+
+/* SCREEN CONTAINER */
+.screens { width: 100%; height: calc(844px - 44px - 80px); overflow: hidden; position: relative; }
+.screen { position: absolute; inset: 0; overflow-y: auto; display: none; background: var(--sand); }
+.screen.active { display: block; }
+.screen::-webkit-scrollbar { display: none; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  height: 80px;
+  background: var(--dark);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px 16px;
+  flex-shrink: 0;
+}
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 16px;
+  transition: background 0.15s;
+}
+.nav-btn.active { background: rgba(196,98,45,0.15); }
+.nav-icon { font-size: 22px; line-height: 1; }
+.nav-label { font-size: 10px; font-weight: 600; color: var(--eucalyptus); letter-spacing: 0.04em; text-transform: uppercase; }
+.nav-btn.active .nav-label { color: var(--terra); }
+
+/* ─── LOGO ─── */
+.lesko-logo {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0;
+  line-height: 1;
+}
+.logo-text {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: var(--sand);
+}
+.logo-text.dark { color: var(--sage); }
+.logo-pin {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 1px;
+}
+.pin-circle {
+  background: var(--terra);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.pin-dot { background: var(--sand); border-radius: 50%; }
+.pin-tail {
+  width: 4px;
+  background: var(--terra);
+  border-radius: 2px;
+  margin-top: 0;
+}
+
+/* ─── HOME SCREEN ─── */
+.home-header {
+  background: var(--dark);
+  padding: 20px 24px 24px;
+}
+.home-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.home-greeting { font-size: 13px; color: var(--eucalyptus); font-weight: 500; margin-bottom: 2px; }
+.home-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 22px; font-weight: 800; color: var(--sand); letter-spacing: -0.5px; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--terra); display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; font-weight: 800; color: var(--sand); border: 2px solid var(--terra-light); }
+
+.affirmation {
+  background: rgba(122,158,133,0.15);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--eucalyptus);
+  font-style: italic;
+  line-height: 1.5;
+  border-left: 3px solid var(--eucalyptus);
+}
+
+/* HEALTH CARDS */
+.health-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 16px 20px;
+}
+.health-card {
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.health-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 60px; height: 60px;
+  border-radius: 0 0 0 60px;
+  opacity: 0.06;
+}
+.health-card.steps::before { background: var(--terra); }
+.health-card.minutes::before { background: var(--eucalyptus); }
+.health-icon { font-size: 20px; margin-bottom: 8px; }
+.health-val {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 30px; font-weight: 800;
+  color: var(--sage); letter-spacing: -1px; line-height: 1;
+  margin-bottom: 2px;
+}
+.health-label { font-size: 11px; color: var(--stone); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+.health-goal { font-size: 11px; color: var(--eucalyptus); margin-top: 6px; }
+.progress-bar { height: 4px; background: var(--sand-mid); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; }
+
+/* SECTION HEADERS */
+.section-header { padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: center; }
+.section-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; font-weight: 700; color: var(--sage); }
+.section-action { font-size: 12px; color: var(--terra); font-weight: 600; }
+
+/* STORY ROW */
+.story-row { display: flex; gap: 12px; padding: 4px 20px 12px; overflow-x: auto; }
+.story-row::-webkit-scrollbar { display: none; }
+.story-item { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+.story-ring {
+  width: 60px; height: 60px; border-radius: 50%;
+  border: 2.5px solid var(--terra);
+  padding: 2px;
+  cursor: pointer;
+}
+.story-ring.add { border-color: var(--sand-dark); border-style: dashed; }
+.story-avatar { width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 800; color: var(--sand); }
+.story-name { font-size: 10px; color: var(--stone); font-weight: 500; text-align: center; max-width: 60px; }
+
+/* ACTIVITY CARD */
+.activity-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  margin: 0 16px 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(44,74,46,0.06);
+}
+.activity-header { padding: 14px 16px 10px; display: flex; align-items: center; gap: 10px; }
+.activity-avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 14px; font-weight: 800; color: var(--sand); flex-shrink: 0; }
+.activity-meta { flex: 1; }
+.activity-name { font-size: 14px; font-weight: 600; color: var(--sage); }
+.activity-time { font-size: 11px; color: var(--stone); }
+.activity-badge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+.activity-body { padding: 0 16px 12px; }
+.activity-text { font-size: 14px; color: var(--sage); line-height: 1.55; margin-bottom: 10px; }
+.activity-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+.chip-run { background: rgba(196,98,45,0.1); color: var(--terra); }
+.chip-walk { background: rgba(122,158,133,0.15); color: #2C6B3A; }
+.chip-location { background: rgba(44,74,46,0.08); color: var(--sage); }
+.chip-reward { background: rgba(196,98,45,0.15); color: var(--terra); }
+.activity-photo { width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 12px; background: var(--sand-mid); display: flex; align-items: center; justify-content: center; font-size: 40px; }
+.activity-actions { display: flex; gap: 8px; padding: 10px 16px; border-top: 0.5px solid var(--sand-mid); }
+.action-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px; border-radius: var(--radius-xs); border: none; background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; color: var(--stone); transition: background 0.15s; }
+.action-btn:hover { background: var(--sand); }
+.action-btn.join { background: var(--terra); color: var(--sand); border-radius: var(--radius-xs); }
+.action-btn.join:hover { background: var(--terra-light); }
+
+/* ─── WHAT'S HAPPENING ─── */
+.happening-header { background: var(--sage); padding: 20px 24px 20px; }
+.happening-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.happening-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 800; color: var(--sand); }
+.happening-sub { font-size: 13px; color: var(--eucalyptus); }
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip { font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; white-space: nowrap; border: none; cursor: pointer; }
+.filter-chip.active { background: var(--terra); color: var(--sand); }
+.filter-chip.inactive { background: rgba(242,237,227,0.1); color: var(--eucalyptus); }
+
+.live-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  margin: 12px 16px 0;
+  padding: 14px 16px;
+  border-left: 4px solid var(--terra);
+  box-shadow: 0 2px 12px rgba(44,74,46,0.06);
+}
+.live-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.live-person { display: flex; align-items: center; gap: 10px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+.live-label { font-size: 11px; font-weight: 700; color: #22C55E; text-transform: uppercase; letter-spacing: 0.08em; }
+.live-activity { font-size: 14px; font-weight: 600; color: var(--sage); margin-bottom: 6px; }
+.live-detail { font-size: 13px; color: var(--stone); line-height: 1.5; }
+.live-stats { display: flex; gap: 16px; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--sand-mid); }
+.live-stat { text-align: center; }
+.live-stat-val { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 800; color: var(--sage); }
+.live-stat-label { font-size: 10px; color: var(--stone); font-weight: 500; }
+
+.upcoming-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  margin: 10px 16px 0;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(44,74,46,0.04);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.upcoming-time { font-family: 'Bricolage Grotesque', sans-serif; font-size: 14px; font-weight: 800; color: var(--terra); text-align: center; min-width: 48px; }
+.upcoming-time-label { font-size: 10px; color: var(--stone); font-weight: 500; }
+.upcoming-divider { width: 1px; height: 40px; background: var(--sand-mid); }
+.upcoming-content { flex: 1; }
+.upcoming-title { font-size: 14px; font-weight: 600; color: var(--sage); margin-bottom: 3px; }
+.upcoming-detail { font-size: 12px; color: var(--stone); }
+.join-pill { font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 20px; background: var(--sage); color: var(--sand); border: none; cursor: pointer; white-space: nowrap; }
+
+/* ─── DONE SCREEN ─── */
+.done-header { background: var(--dark); padding: 20px 24px 24px; }
+.done-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 16px; }
+.done-stat { background: rgba(242,237,227,0.06); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+.done-stat-val { font-family: 'Bricolage Grotesque', sans-serif; font-size: 20px; font-weight: 800; color: var(--sand); letter-spacing: -0.5px; }
+.done-stat-label { font-size: 10px; color: var(--eucalyptus); margin-top: 2px; font-weight: 500; }
+
+.done-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  margin: 12px 16px 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(44,74,46,0.06);
+}
+.done-card-header { padding: 14px 16px 10px; display: flex; align-items: center; gap: 10px; }
+.done-card-body { padding: 0 16px 14px; }
+.done-achievement { display: flex; align-items: center; gap: 8px; background: var(--sand); border-radius: var(--radius-xs); padding: 8px 12px; margin-top: 8px; }
+.done-achievement-icon { font-size: 18px; }
+.done-achievement-text { font-size: 12px; font-weight: 600; color: var(--sage); }
+
+/* ─── MERCHANTS ─── */
+.merchant-header { background: var(--sage); padding: 20px 24px; }
+.merchant-search { display: flex; align-items: center; gap: 10px; background: rgba(242,237,227,0.1); border-radius: var(--radius-sm); padding: 10px 14px; margin-top: 14px; }
+.merchant-search input { background: none; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--sand); flex: 1; }
+.merchant-search input::placeholder { color: rgba(242,237,227,0.4); }
+
+.area-row { display: flex; gap: 8px; padding: 14px 16px 6px; overflow-x: auto; }
+.area-row::-webkit-scrollbar { display: none; }
+.area-chip { font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer; white-space: nowrap; }
+.area-chip.active { background: var(--terra); color: var(--sand); }
+.area-chip.inactive { background: var(--sand-mid); color: var(--sage); }
+
+.merchant-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  margin: 8px 16px 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(44,74,46,0.05);
+}
+.merchant-card-banner { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 36px; position: relative; }
+.merchant-card-body { padding: 14px 16px; }
+.merchant-name { font-family: 'Bricolage Grotesque', sans-serif; font-size: 17px; font-weight: 800; color: var(--sage); margin-bottom: 4px; }
+.merchant-type { font-size: 12px; color: var(--stone); margin-bottom: 12px; }
+.reward-list { display: flex; flex-direction: column; gap: 8px; }
+.reward-item { display: flex; align-items: center; gap: 10px; background: var(--sand); border-radius: var(--radius-xs); padding: 10px 12px; }
+.reward-icon { font-size: 18px; }
+.reward-content { flex: 1; }
+.reward-title { font-size: 13px; font-weight: 600; color: var(--sage); margin-bottom: 2px; }
+.reward-req { font-size: 11px; color: var(--stone); }
+.reward-pts { font-family: 'Bricolage Grotesque', sans-serif; font-size: 15px; font-weight: 800; color: var(--terra); }
+.merchant-dist { font-size: 11px; color: var(--eucalyptus); margin-top: 10px; display: flex; align-items: center; gap: 4px; }
+
+/* ─── POST COMPOSER ─── */
+.compose-modal {
+  position: fixed; inset: 0;
+  background: rgba(26,43,28,0.7);
+  display: none;
+  align-items: flex-end;
+  z-index: 100;
+  backdrop-filter: blur(4px);
+}
+.compose-modal.open { display: flex; }
+.compose-sheet {
+  width: 100%;
+  background: var(--sand);
+  border-radius: 28px 28px 0 0;
+  padding: 20px;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.compose-handle { width: 36px; height: 4px; background: var(--sand-dark); border-radius: 2px; margin: 0 auto 20px; }
+.compose-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 18px; font-weight: 800; color: var(--sage); margin-bottom: 16px; }
+.compose-input { width: 100%; border: none; outline: none; background: none; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--sage); resize: none; min-height: 80px; placeholder-color: var(--stone); }
+.compose-input::placeholder { color: var(--sand-dark); }
+.compose-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+.compose-option { display: flex; align-items: center; gap: 8px; padding: 12px; background: var(--white); border-radius: var(--radius-sm); border: 1.5px solid transparent; cursor: pointer; }
+.compose-option.selected { border-color: var(--terra); background: rgba(196,98,45,0.05); }
+.compose-option-icon { font-size: 20px; }
+.compose-option-label { font-size: 12px; font-weight: 600; color: var(--sage); }
+.compose-toggle { display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--white); border-radius: var(--radius-sm); margin-bottom: 8px; }
+.compose-toggle-label { font-size: 13px; font-weight: 500; color: var(--sage); }
+.toggle-switch { width: 44px; height: 24px; background: var(--sand-dark); border-radius: 12px; position: relative; cursor: pointer; transition: background 0.2s; }
+.toggle-switch.on { background: var(--terra); }
+.toggle-knob { width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: left 0.2s; }
+.toggle-switch.on .toggle-knob { left: 22px; }
+.compose-post-btn { width: 100%; padding: 14px; background: var(--terra); color: var(--sand); border: none; border-radius: var(--radius-sm); font-family: 'Bricolage Grotesque', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 8px; }
+
+/* POINTS BANNER */
+.points-banner {
+  background: var(--terra);
+  margin: 12px 16px 0;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.points-left { }
+.points-label { font-size: 11px; color: rgba(242,237,227,0.7); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+.points-val { font-family: 'Bricolage Grotesque', sans-serif; font-size: 28px; font-weight: 800; color: var(--sand); letter-spacing: -1px; line-height: 1.1; }
+.points-sub { font-size: 11px; color: rgba(242,237,227,0.65); margin-top: 2px; }
+.points-right { font-size: 36px; }
+
+/* CREW LIST */
+.crew-section { padding: 12px 16px 0; }
+.crew-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: 14px; font-weight: 700; color: var(--sage); margin-bottom: 10px; }
+.crew-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--sand-mid); }
+.crew-row:last-child { border-bottom: none; }
+.crew-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-size: 13px; font-weight: 800; color: var(--sand); flex-shrink: 0; }
+.crew-info { flex: 1; }
+.crew-name { font-size: 13px; font-weight: 600; color: var(--sage); }
+.crew-activity { font-size: 11px; color: var(--stone); }
+.crew-steps { font-family: 'Bricolage Grotesque', sans-serif; font-size: 14px; font-weight: 800; color: var(--eucalyptus); }
+
+/* FAB */
+.fab {
+  position: sticky;
+  bottom: 16px;
+  right: 16px;
+  float: right;
+  margin-right: 16px;
+  margin-bottom: 16px;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--terra);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 4px 16px rgba(196,98,45,0.4);
+  color: white;
+  z-index: 10;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <span>●●●</span>
+      <span>WiFi</span>
+      <span>🔋</span>
+    </div>
+  </div>
+
+  <!-- SCREENS -->
+  <div class="screens">
+
+    <!-- ══════════════════════════════════
+         SCREEN 1: HOME
+    ══════════════════════════════════ -->
+    <div class="screen active" id="screen-home">
+
+      <!-- Header -->
+      <div class="home-header">
+        <div class="home-top-row">
+          <div>
+            <!-- LOGO matching uploaded image exactly -->
+            <div style="display:flex;align-items:flex-end;gap:0;margin-bottom:6px;">
+              <span style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:#F2EDE3;letter-spacing:-1px;line-height:1;">LESK</span>
+              <div style="display:inline-flex;flex-direction:column;align-items:center;margin-left:1px;margin-bottom:0;">
+                <div style="width:22px;height:22px;background:#C4622D;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                  <div style="width:8px;height:8px;background:#F2EDE3;border-radius:50%;"></div>
+                </div>
+                <div style="width:4px;height:6px;background:#C4622D;border-radius:2px;margin-top:0;"></div>
+              </div>
+            </div>
+            <div class="home-name">Kimberly 👋</div>
+          </div>
+          <div class="avatar">K</div>
+        </div>
+        <div class="affirmation">
+          "Every step outside is a step toward the best version of you. Let's go, Kimberly." 🌿
+        </div>
+      </div>
+
+      <!-- Health Data -->
+      <div class="health-row">
+        <div class="health-card steps">
+          <div class="health-icon">👟</div>
+          <div class="health-val">6,842</div>
+          <div class="health-label">Steps today</div>
+          <div class="health-goal">Goal: 10,000</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:68%;background:var(--terra);"></div>
+          </div>
+        </div>
+        <div class="health-card minutes">
+          <div class="health-icon">⚡</div>
+          <div class="health-val">34</div>
+          <div class="health-label">Active mins</div>
+          <div class="health-goal">Goal: 60 mins</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:56%;background:var(--eucalyptus);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Points Banner -->
+      <div class="points-banner">
+        <div class="points-left">
+          <div class="points-label">Lesko points</div>
+          <div class="points-val">1,240</div>
+          <div class="points-sub">240 pts to your next reward 🏪</div>
+        </div>
+        <div class="points-right">🌿</div>
+      </div>
+
+      <!-- Stories / Who's moving -->
+      <div class="section-header">
+        <div class="section-title">Who's moving 👀</div>
+        <div class="section-action">See all</div>
+      </div>
+      <div class="story-row">
+        <div class="story-item">
+          <div class="story-ring add" onclick="openCompose()">
+            <div class="story-avatar" style="background:var(--sage);font-size:22px;">+</div>
+          </div>
+          <div class="story-name">Your move</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring">
+            <div class="story-avatar" style="background:#C4622D;">S</div>
+          </div>
+          <div class="story-name">Sarah</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring">
+            <div class="story-avatar" style="background:#2C4A2E;">M</div>
+          </div>
+          <div class="story-name">Marcus</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring">
+            <div class="story-avatar" style="background:#8C7B5E;">J</div>
+          </div>
+          <div class="story-name">Jade</div>
+        </div>
+        <div class="story-item">
+          <div class="story-ring" style="border-color:var(--eucalyptus);">
+            <div class="story-avatar" style="background:#7A9E85;">A</div>
+          </div>
+          <div class="story-name">Annie</div>
+        </div>
+      </div>
+
+      <!-- Activity Feed -->
+      <div class="section-header">
+        <div class="section-title">Crew feed</div>
+        <div class="section-action">Filter</div>
+      </div>
+
+      <!-- Activity Card 1 -->
+      <div class="activity-card">
+        <div class="activity-header">
+          <div class="activity-avatar" style="background:#C4622D;">S</div>
+          <div class="activity-meta">
+            <div class="activity-name">Sarah K.</div>
+            <div class="activity-time">Just now · Maribyrnong</div>
+          </div>
+          <div class="activity-badge" style="background:#22C55E20;color:#22C55E;">● Live</div>
+        </div>
+        <div class="activity-body">
+          <div class="activity-text">Running the river trail 🏃‍♀️ 5km down, 5 to go. Anyone want to join the last stretch? 🌿</div>
+          <div class="activity-chips">
+            <div class="chip chip-run">🏃 Running</div>
+            <div class="chip chip-location">📍 River Trail</div>
+            <div class="chip chip-reward">☕ Yary after</div>
+          </div>
+          <div class="activity-photo" style="background:linear-gradient(135deg,#2C4A2E,#7A9E85);">🌿</div>
+        </div>
+        <div class="activity-actions">
+          <button class="action-btn join">+1 Me! 🤙</button>
+          <button class="action-btn">💚 Leskove it</button>
+          <button class="action-btn">💬 Leskomment</button>
+        </div>
+      </div>
+
+      <!-- Activity Card 2 -->
+      <div class="activity-card">
+        <div class="activity-header">
+          <div class="activity-avatar" style="background:#2C4A2E;">M</div>
+          <div class="activity-meta">
+            <div class="activity-name">Marcus T.</div>
+            <div class="activity-time">18 min ago · Footscray</div>
+          </div>
+          <div class="activity-badge" style="background:rgba(196,98,45,0.12);color:var(--terra);">Upcoming</div>
+        </div>
+        <div class="activity-body">
+          <div class="activity-text">BFT Footscray at 11am 💪 Anyone else going? First one there gets to pick the playlist. Group of 2+ unlocks 50% off smoothies at West 48 after 🎉</div>
+          <div class="activity-chips">
+            <div class="chip chip-walk">💪 Gym</div>
+            <div class="chip chip-location">📍 BFT Footscray</div>
+            <div class="chip chip-reward">🥤 50% off West 48</div>
+          </div>
+        </div>
+        <div class="activity-actions">
+          <button class="action-btn join">+1 Me! 🤙</button>
+          <button class="action-btn">💚 Leskove it</button>
+          <button class="action-btn">💬 Leskomment</button>
+        </div>
+      </div>
+
+      <!-- Crew Today -->
+      <div class="crew-section">
+        <div class="crew-title">Your crew today</div>
+        <div class="crew-row">
+          <div class="crew-avatar" style="background:#C4622D;">S</div>
+          <div class="crew-info">
+            <div class="crew-name">Sarah K.</div>
+            <div class="crew-activity">Running · River Trail</div>
+          </div>
+          <div class="crew-steps">8,421 👟</div>
+        </div>
+        <div class="crew-row">
+          <div class="crew-avatar" style="background:#2C4A2E;">M</div>
+          <div class="crew-info">
+            <div class="crew-name">Marcus T.</div>
+            <div class="crew-activity">Gym · BFT Footscray</div>
+          </div>
+          <div class="crew-steps">4,100 👟</div>
+        </div>
+        <div class="crew-row">
+          <div class="crew-avatar" style="background:#7A9E85;">A</div>
+          <div class="crew-info">
+            <div class="crew-name">Annie L.</div>
+            <div class="crew-activity">Walk · Footscray Park</div>
+          </div>
+          <div class="crew-steps">6,230 👟</div>
+        </div>
+      </div>
+
+      <div style="height:80px;"></div>
+
+      <!-- FAB -->
+      <button class="fab" onclick="openCompose()">+</button>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SCREEN 2: HAPPENING NOW
+    ══════════════════════════════════ -->
+    <div class="screen" id="screen-happening">
+      <div class="happening-header">
+        <div class="happening-title-row">
+          <div>
+            <div class="happening-title">What's going on 🔥</div>
+            <div class="happening-sub">Your crew's moves right now</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;background:rgba(242,237,227,0.1);padding:6px 12px;border-radius:20px;">
+            <div style="width:7px;height:7px;border-radius:50%;background:#22C55E;animation:pulse 1.5s infinite;"></div>
+            <span style="font-size:12px;font-weight:600;color:#22C55E;">3 live</span>
+          </div>
+        </div>
+        <div class="filter-row">
+          <button class="filter-chip active">All moves</button>
+          <button class="filter-chip inactive">Running 🏃</button>
+          <button class="filter-chip inactive">Gym 💪</button>
+          <button class="filter-chip inactive">Walking 🚶</button>
+          <button class="filter-chip inactive">Cycling 🚴</button>
+        </div>
+      </div>
+
+      <!-- Live now -->
+      <div class="section-header" style="padding-top:16px;">
+        <div class="section-title">Happening right now</div>
+        <div class="section-action">3 live</div>
+      </div>
+
+      <div class="live-card">
+        <div class="live-header">
+          <div class="live-person">
+            <div class="activity-avatar" style="background:#C4622D;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:800;color:var(--sand);">S</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--sage);">Sarah K.</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <div class="live-dot"></div>
+                <span class="live-label">Live now</span>
+              </div>
+            </div>
+          </div>
+          <button class="join-pill">+1 Me! 🤙</button>
+        </div>
+        <div class="live-activity">🏃‍♀️ River Trail Run · Maribyrnong</div>
+        <div class="live-detail">On the return stretch — about 2.5km left. She's heading to Yary after for a free coffee ☕</div>
+        <div class="live-stats">
+          <div class="live-stat"><div class="live-stat-val">7.4km</div><div class="live-stat-label">Distance</div></div>
+          <div class="live-stat"><div class="live-stat-val">38:12</div><div class="live-stat-label">Time</div></div>
+          <div class="live-stat"><div class="live-stat-val">5:09</div><div class="live-stat-label">Pace/km</div></div>
+        </div>
+      </div>
+
+      <div class="live-card" style="border-left-color:var(--eucalyptus);margin-top:10px;">
+        <div class="live-header">
+          <div class="live-person">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--eucalyptus);display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:800;color:var(--sand);">A</div>
+            <div>
+              <div style="font-size:14px;font-weight:600;color:var(--sage);">Annie L.</div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <div class="live-dot"></div>
+                <span class="live-label">Live now</span>
+              </div>
+            </div>
+          </div>
+          <button class="join-pill">+1 Me! 🤙</button>
+        </div>
+        <div class="live-activity">🚶‍♀️ Morning walk · Footscray Park</div>
+        <div class="live-detail">Easy Sunday stroll. Come join! 🌿</div>
+        <div class="live-stats">
+          <div class="live-stat"><div class="live-stat-val">3.1km</div><div class="live-stat-label">Distance</div></div>
+          <div class="live-stat"><div class="live-stat-val">42:00</div><div class="live-stat-label">Time</div></div>
+          <div class="live-stat"><div class="live-stat-val">6,230</div><div class="live-stat-label">Steps</div></div>
+        </div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="section-header" style="padding-top:16px;">
+        <div class="section-title">Coming up today</div>
+        <div class="section-action">See all</div>
+      </div>
+
+      <div class="upcoming-card">
+        <div>
+          <div class="upcoming-time">11am</div>
+          <div class="upcoming-time-label">Today</div>
+        </div>
+        <div class="upcoming-divider"></div>
+        <div class="upcoming-content">
+          <div class="upcoming-title">💪 Marcus → BFT Footscray</div>
+          <div class="upcoming-detail">Group of 2+ unlocks 50% off West 48 after</div>
+        </div>
+        <button class="join-pill">+1 Me!</button>
+      </div>
+
+      <div class="upcoming-card">
+        <div>
+          <div class="upcoming-time">2pm</div>
+          <div class="upcoming-time-label">Today</div>
+        </div>
+        <div class="upcoming-divider"></div>
+        <div class="upcoming-content">
+          <div class="upcoming-title">🧘 Jade → Yoga in the park</div>
+          <div class="upcoming-detail">Maribyrnong · 45 min session</div>
+        </div>
+        <button class="join-pill">+1 Me!</button>
+      </div>
+
+      <div class="upcoming-card">
+        <div>
+          <div class="upcoming-time">5pm</div>
+          <div class="upcoming-time-label">Today</div>
+        </div>
+        <div class="upcoming-divider"></div>
+        <div class="upcoming-content">
+          <div class="upcoming-title">🏃 Group run · Maribyrnong</div>
+          <div class="upcoming-detail">5km · Any pace welcome 🌿</div>
+        </div>
+        <button class="join-pill">+1 Me!</button>
+      </div>
+
+      <div style="height:80px;"></div>
+      <button class="fab" onclick="openCompose()">+</button>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SCREEN 3: DONE / RECAP
+    ══════════════════════════════════ -->
+    <div class="screen" id="screen-done">
+      <div class="done-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <div style="font-size:12px;color:var(--eucalyptus);font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Today's recap</div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;color:var(--sand);">What your crew smashed 💪</div>
+          </div>
+        </div>
+        <div class="done-stats">
+          <div class="done-stat">
+            <div class="done-stat-val">4</div>
+            <div class="done-stat-label">Moves</div>
+          </div>
+          <div class="done-stat">
+            <div class="done-stat-val">24.2km</div>
+            <div class="done-stat-label">Total dist</div>
+          </div>
+          <div class="done-stat">
+            <div class="done-stat-val">3</div>
+            <div class="done-stat-label">Rewards</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Done cards -->
+      <div class="done-card" style="margin-top:16px;">
+        <div class="done-card-header">
+          <div class="activity-avatar" style="background:#C4622D;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:800;color:var(--sand);">S</div>
+          <div class="activity-meta">
+            <div class="activity-name">Sarah K.</div>
+            <div class="activity-time">Finished 45 min ago</div>
+          </div>
+          <div class="activity-badge" style="background:rgba(34,197,94,0.1);color:#22C55E;">Done ✓</div>
+        </div>
+        <div class="done-card-body">
+          <div class="activity-chips">
+            <div class="chip chip-run">🏃 10km run</div>
+            <div class="chip" style="background:rgba(34,197,94,0.1);color:#22C55E;">52:18 mins</div>
+          </div>
+          <div class="done-achievement">
+            <div class="done-achievement-icon">☕</div>
+            <div class="done-achievement-text">Redeemed: Free coffee at Yary · 400 pts</div>
+          </div>
+          <div style="margin-top:10px;font-size:13px;color:var(--stone);">Absolutely smashed it this morning! River trail was 🔥 — come join me next time</div>
+          <div class="activity-actions" style="margin:8px -16px -14px;padding:10px 16px;">
+            <button class="action-btn">💚 Leskove it</button>
+            <button class="action-btn">💬 Leskomment</button>
+            <button class="action-btn">🔁 Join next</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="done-card">
+        <div class="done-card-header">
+          <div style="width:38px;height:38px;border-radius:50%;background:var(--eucalyptus);display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-size:14px;font-weight:800;color:var(--sand);">A</div>
+          <div class="activity-meta">
+            <div class="activity-name">Annie L.</div>
+            <div class="activity-time">Finished 1hr ago</div>
+          </div>
+          <div class="activity-badge" style="background:rgba(34,197,94,0.1);color:#22C55E;">Done ✓</div>
+        </div>
+        <div class="done-card-body">
+          <div class="activity-chips">
+            <div class="chip chip-walk">🚶 5.2km walk</div>
+            <div class="chip" style="background:rgba(34,197,94,0.1);color:#22C55E;">52 active mins</div>
+          </div>
+          <div class="done-achievement">
+            <div class="done-achievement-icon">🥐</div>
+            <div class="done-achievement-text">Redeemed: Free brekky item · Studio 25 partner</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Your recap -->
+      <div style="background:var(--sage);border-radius:var(--radius);margin:12px 16px;padding:16px;">
+        <div style="font-size:12px;color:var(--eucalyptus);font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px;">Your day</div>
+        <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:28px;font-weight:800;color:var(--sand);letter-spacing:-1px;margin-bottom:4px;">6,842 steps</div>
+        <div style="font-size:13px;color:rgba(242,237,227,0.65);margin-bottom:12px;">3,158 more to hit your daily goal 🎯</div>
+        <div style="background:rgba(242,237,227,0.1);border-radius:var(--radius-xs);height:8px;overflow:hidden;">
+          <div style="width:68%;height:100%;background:var(--terra);border-radius:var(--radius-xs);"></div>
+        </div>
+        <div style="margin-top:12px;font-size:13px;color:rgba(242,237,227,0.65);">Sarah is 1,579 steps ahead of you today 👀</div>
+      </div>
+
+      <div style="height:80px;"></div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         SCREEN 4: MERCHANTS / REWARDS
+    ══════════════════════════════════ -->
+    <div class="screen" id="screen-merchants">
+      <div class="merchant-header">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <div style="font-size:12px;color:var(--eucalyptus);font-weight:500;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px;">Earn here</div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:22px;font-weight:800;color:var(--sand);letter-spacing:-0.5px;">Local rewards 🏪</div>
+          </div>
+          <div style="background:rgba(196,98,45,0.2);border-radius:var(--radius-sm);padding:10px 14px;text-align:center;">
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;color:var(--terra);">1,240</div>
+            <div style="font-size:10px;color:var(--eucalyptus);font-weight:500;">pts</div>
+          </div>
+        </div>
+        <div class="merchant-search">
+          <span style="font-size:16px;">🔍</span>
+          <input type="text" placeholder="Search cafes, gyms, studios..."/>
+        </div>
+      </div>
+
+      <!-- Area filter -->
+      <div class="area-row">
+        <button class="area-chip active">Nearby 📍</button>
+        <button class="area-chip inactive">Maribyrnong</button>
+        <button class="area-chip inactive">Footscray</button>
+        <button class="area-chip inactive">Yarraville</button>
+        <button class="area-chip inactive">All areas</button>
+      </div>
+
+      <!-- How it works strip -->
+      <div style="background:rgba(44,74,46,0.06);margin:10px 16px;border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;">
+        <span style="font-size:20px;">💡</span>
+        <div style="font-size:12px;color:var(--sage);line-height:1.5;"><strong>Move more, spend less.</strong> Complete activities to unlock discounts at local spots. Group activities unlock bigger rewards. Min spend applies.</div>
+      </div>
+
+      <!-- Merchant 1 -->
+      <div class="merchant-card">
+        <div class="merchant-card-banner" style="background:linear-gradient(135deg,#2C4A2E,#7A9E85);">
+          <div style="position:absolute;top:10px;left:14px;font-size:11px;font-weight:700;background:#22C55E;color:white;padding:3px 10px;border-radius:20px;">0.3km away</div>
+          ☕
+        </div>
+        <div class="merchant-card-body">
+          <div class="merchant-name">Yary Cafe</div>
+          <div class="merchant-type">Specialty coffee · Maribyrnong</div>
+          <div class="reward-list">
+            <div class="reward-item">
+              <div class="reward-icon">☕</div>
+              <div class="reward-content">
+                <div class="reward-title">Free flat white</div>
+                <div class="reward-req">Walk or run 5km · Min $8 spend</div>
+              </div>
+              <div class="reward-pts">400pts</div>
+            </div>
+            <div class="reward-item">
+              <div class="reward-icon">🥐</div>
+              <div class="reward-content">
+                <div class="reward-title">Free brekky item</div>
+                <div class="reward-req">Run 10km · Min $10 spend</div>
+              </div>
+              <div class="reward-pts">600pts</div>
+            </div>
+            <div class="reward-item" style="border:1.5px solid var(--terra);background:rgba(196,98,45,0.05);">
+              <div class="reward-icon">👥</div>
+              <div class="reward-content">
+                <div class="reward-title" style="color:var(--terra);">Group reward — 50% off round</div>
+                <div class="reward-req">Come with 2+ Lesko crew</div>
+              </div>
+              <div class="reward-pts" style="color:var(--terra);">🔥</div>
+            </div>
+          </div>
+          <div class="merchant-dist">📍 0.3km · Open now · 7am–4pm</div>
+        </div>
+      </div>
+
+      <!-- Merchant 2 -->
+      <div class="merchant-card">
+        <div class="merchant-card-banner" style="background:linear-gradient(135deg,#1A2B1C,#2C4A2E);">
+          <div style="position:absolute;top:10px;left:14px;font-size:11px;font-weight:700;background:#22C55E;color:white;padding:3px 10px;border-radius:20px;">0.8km away</div>
+          💪
+        </div>
+        <div class="merchant-card-body">
+          <div class="merchant-name">BFT Footscray</div>
+          <div class="merchant-type">Functional training · Footscray</div>
+          <div class="reward-list">
+            <div class="reward-item">
+              <div class="reward-icon">🏋️</div>
+              <div class="reward-content">
+                <div class="reward-title">Free trial class</div>
+                <div class="reward-req">Log 30 active mins for 7 days straight</div>
+              </div>
+              <div class="reward-pts">600pts</div>
+            </div>
+            <div class="reward-item">
+              <div class="reward-icon">📅</div>
+              <div class="reward-content">
+                <div class="reward-title">Free week pass</div>
+                <div class="reward-req">Run or walk 50km in a month</div>
+              </div>
+              <div class="reward-pts">1000pts</div>
+            </div>
+            <div class="reward-item" style="border:1.5px solid var(--terra);background:rgba(196,98,45,0.05);">
+              <div class="reward-icon">👥</div>
+              <div class="reward-content">
+                <div class="reward-title" style="color:var(--terra);">Bring a crew — 50% off smoothies</div>
+                <div class="reward-req">Come with 2+ Lesko crew · West 48 next door</div>
+              </div>
+              <div class="reward-pts" style="color:var(--terra);">🔥</div>
+            </div>
+          </div>
+          <div class="merchant-dist">📍 0.8km · Open now · 5am–8pm</div>
+        </div>
+      </div>
+
+      <div style="height:80px;"></div>
+    </div>
+
+  </div><!-- end screens -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchScreen('home')">
+      <span class="nav-icon">🏡</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" id="nav-happening" onclick="switchScreen('happening')">
+      <span class="nav-icon">🔥</span>
+      <span class="nav-label">Going</span>
+    </button>
+    <button class="nav-btn" id="nav-done" onclick="switchScreen('done')">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">Done</span>
+    </button>
+    <button class="nav-btn" id="nav-merchants" onclick="switchScreen('merchants')">
+      <span class="nav-icon">🏪</span>
+      <span class="nav-label">Rewards</span>
+    </button>
+  </div>
+
+</div><!-- end phone -->
+
+<!-- COMPOSE MODAL -->
+<div class="compose-modal" id="compose-modal" onclick="closeCompose(event)">
+  <div class="compose-sheet" onclick="e => e.stopPropagation()">
+    <div class="compose-handle"></div>
+    <div class="compose-title">Drop your move 🌿</div>
+    <textarea class="compose-input" placeholder="What are you committing to today? Tell your crew..."></textarea>
+
+    <div class="compose-options">
+      <div class="compose-option selected" onclick="selectActivity(this)">
+        <div class="compose-option-icon">🏃</div>
+        <div class="compose-option-label">Running</div>
+      </div>
+      <div class="compose-option" onclick="selectActivity(this)">
+        <div class="compose-option-icon">🚶</div>
+        <div class="compose-option-label">Walking</div>
+      </div>
+      <div class="compose-option" onclick="selectActivity(this)">
+        <div class="compose-option-icon">💪</div>
+        <div class="compose-option-label">Gym</div>
+      </div>
+      <div class="compose-option" onclick="selectActivity(this)">
+        <div class="compose-option-icon">🚴</div>
+        <div class="compose-option-label">Cycling</div>
+      </div>
+      <div class="compose-option" onclick="selectActivity(this)">
+        <div class="compose-option-icon">🧘</div>
+        <div class="compose-option-label">Yoga/Pilates</div>
+      </div>
+      <div class="compose-option" onclick="selectActivity(this)">
+        <div class="compose-option-icon">🏊</div>
+        <div class="compose-option-label">Swimming</div>
+      </div>
+    </div>
+
+    <div class="compose-toggle">
+      <span class="compose-toggle-label">📍 Share my location</span>
+      <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+    </div>
+    <div class="compose-toggle">
+      <span class="compose-toggle-label">🏪 Show where I'm going after</span>
+      <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+    </div>
+    <div class="compose-toggle">
+      <span class="compose-toggle-label">👥 Open to crew joining</span>
+      <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+    </div>
+    <div class="compose-toggle">
+      <span class="compose-toggle-label">🔒 Close friends only</span>
+      <div class="toggle-switch" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+    </div>
+
+    <button class="compose-post-btn" onclick="closeCompose()">Drop it 🤙</button>
+  </div>
+</div>
+
+<script>
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+function openCompose() {
+  document.getElementById('compose-modal').classList.add('open');
+}
+
+function closeCompose(e) {
+  if (!e || e.target === document.getElementById('compose-modal')) {
+    document.getElementById('compose-modal').classList.remove('open');
+  }
+}
+
+function selectActivity(el) {
+  document.querySelectorAll('.compose-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleSwitch(el) {
+  el.classList.toggle('on');
+}
+</script>
+</body>
+</html>
